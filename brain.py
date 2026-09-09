@@ -93,7 +93,14 @@ tools = [
     {
         "type": "function",
         "function": {"name": "current_track", "description": "Get the currently playing track on Spotify.", "parameters": {"type": "object", "properties": {}}}
-    }
+    },
+    {   
+        "type": "function",
+        "function": {
+            "name": "shutdown_jarvis", "description": "Shut down JARVIS completely, including the GUI and voice loop, ending the session.", "parameters": {"type": "object", "properties": {}}
+        }
+    },
+
 ]
 
 def call_function(name, input_data):
@@ -117,8 +124,13 @@ def call_function(name, input_data):
         return volume(input_data["level"])
     elif name == "current_track":
         return current_track()
+    elif name == "shutdown_jarvis":
+            import gui_bridge
+            gui_bridge.stop_event.set()
+            return "Going to take a nap, sir. Goodbye."
     else:
         return "Unknown function."
+
 
 SYSTEM_PROMPT = (
     "You are JARVIS, a personal voice assistant speaking out loud to your user, Sadaqat. "
@@ -132,12 +144,14 @@ SYSTEM_PROMPT = (
     "If no tool applies, just respond conversationally."
 )
 
+conversation_history = []
+MAX_HISTORY = 10
 
 def think(user_text):
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": user_text}
-    ]
+    global conversation_history
+
+    conversation_history.append({"role": "user", "content": user_text})
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + conversation_history
 
     try:
         response = client.chat.completions.create(
@@ -162,12 +176,12 @@ def think(user_text):
         for tool_call in response_message.tool_calls:
             name = tool_call.function.name
             args = json.loads(tool_call.function.arguments)
+
             try:
                 result = call_function(name, args)
             except Exception as e:
-                result = "Sorry, sir, that service seems to be having trouble at the moment. Please try again in a bit"
+                result = "Sorry sir, that service seems to be having trouble at the moment, please try again later."
 
-                
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
@@ -183,8 +197,14 @@ def think(user_text):
                 max_tokens=400
             )
         except Exception as e:
-            return "Sorry sir, something went wrong while processing that."
+            return "Sorry sir, something went wrong while I was trying to process your request. Could you try again?"
 
         response_message = response.choices[0].message
 
-    return response_message.content
+    final_text = response_message.content
+    conversation_history.append({"role": "assistant", "content": final_text})
+
+    if len(conversation_history) > MAX_HISTORY:
+        conversation_history = conversation_history[-MAX_HISTORY:]
+
+    return final_text

@@ -21,6 +21,8 @@ def run_voice_loop():
             print(">>> Finished processing, keep_going=", keep_going)
             if not keep_going:
                 gui_bridge.stop_event.set()
+                
+    gui_bridge.window.destroy()
 
 class API:
     def get_news_now(self):
