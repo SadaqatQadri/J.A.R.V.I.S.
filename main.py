@@ -30,6 +30,13 @@ class API:
         speak(result)
         gui_bridge.show_news(result)
 
+    def get_weather(self):
+        city = get_preferred_city()
+        if city:
+            weather_data = get_weather_data(city)
+            if weather_data:
+                gui_bridge.update_weather(city, weather_data["temp"], weather_data["condition"])
+
     def stop_jarvis(self):
         speak("Shutting down, sir.")
         gui_bridge.stop_event.set()
@@ -45,5 +52,6 @@ if __name__ == "__main__":
         js_api=api
     )
     gui_bridge.set_window(window)
-
+poll_thread = threading.Thread(target=poll_live_data, daemon=True)
+poll_thread.start()
     webview.start(run_voice_loop)
