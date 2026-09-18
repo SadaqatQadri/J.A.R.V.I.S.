@@ -19,8 +19,13 @@ def update_weather(city, temp, condition):
 def update_track(name, artist, album_art, progress_ms, duration_ms):
     if window:
         window.evaluate_js(f"updateTrack({json.dumps(name)}, {json.dumps(artist)}, {json.dumps(album_art)}, {json.dumps(progress_ms)}, {json.dumps(duration_ms)})")
-
+def pause_track():
+    if window:
+        window.evaluate_js("pauseLocalTicker()")
 def show_news(text):
     if window:
-        window.evaluate_js(f"renderNews({json.dumps(text)})")
-        
+        window.evaluate_js(f"renderNewsTicker({json.dumps(text)})")
+
+def update_stocks(quotes):
+    if window:
+        window.evaluate_js(f"updateStocks({json.dumps(quotes)})")

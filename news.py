@@ -7,6 +7,12 @@ load_dotenv()
 news_api_key = os.getenv("NEWS_API_KEY")
 
 def get_news(country="us", topic=None):
+    valid_categories = ["business", "entertainment", "general", "health", "science", "sports", "technology"]
+    if topic:
+        topic = topic.lower().strip()
+        if topic not in valid_categories:
+            topic = None
+
     if topic:
         url = "https://newsapi.org/v2/top-headlines?country=" + country + "&category=" + topic + "&apiKey=" + news_api_key
     else:

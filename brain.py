@@ -33,7 +33,11 @@ tools = [
                 "type": "object",
                 "properties": {
                     "country": {"type": "string", "description": "Two-letter country code, e.g. us, gb, pk"},
-                    "topic": {"type": "string", "description": "News category, e.g. technology, sports, business"}
+                    "topic": {
+                        "type": "string",
+                        "enum": ["business", "entertainment", "general", "health", "science", "sports", "technology"],
+                        "description": "News category. Must be one of the listed values. If the user asks about something that doesn't clearly map to one of these (like a specific company, stock, or person), omit this field entirely and fetch general news headlines instead."
+                    }
                 }
             }
         }

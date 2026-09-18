@@ -70,6 +70,20 @@ def current_track():
     else:
         return "Nothing is currently playing, sir."
 
+def get_current_track_data():
+    track = sp.current_user_playing_track()
+    if track and track.get("item"):
+        item = track["item"]
+        return {
+            "name": item["name"],
+            "artist": item["artists"][0]["name"],
+            "album_art": item["album"]["images"][0]["url"] if item["album"]["images"] else "",
+            "progress_ms": item.get("progress_ms", 0),
+            "duration_ms": item.get("duration_ms", 0),
+            "is_playing": track.get("is_playing", False)
+    }
+    return None
+
 if __name__ == "__main__":
     while True:
         command = input("Command, sir? (play/pause/resume/skip/back/volume/current/quit): ")

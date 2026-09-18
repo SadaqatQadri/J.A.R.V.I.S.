@@ -46,10 +46,11 @@ def process_command(command):
         return False
     
     result = brain.think(command)
-    speak(result)
 
-    if "news" in command_lower:
+    if result.startswith("Here are the top headlines"):
         gui_bridge.show_news(result)
+
+    speak(result)
 
     return True
 

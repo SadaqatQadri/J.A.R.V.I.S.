@@ -5,7 +5,7 @@ import sqlite3
 
 load_dotenv()
 api_key = os.getenv("WEATHER_API_KEY")
-conn = sqlite3.connect("jarvis_memory.db")
+conn = sqlite3.connect("jarvis_memory.db", check_same_thread=False)
 cursor = conn.cursor()
 
 def get_weather(city):
@@ -22,6 +22,18 @@ def get_weather(city):
         humidity = data["main"]["humidity"]
 
         return "Sir, the weather in " + city + " is " + condition + ". Temperature: " + str(temp) + "°C. Humidity: " + str(humidity) + "%"
+
+def get_weather_data(city):
+    url = "https://api.openweathermap.org/data/2.5/weather?q=" + city + "&appid=" + api_key + "&units=metric"
+    response = requests.get(url)
+    data = response.json()
+
+    if data.get("cod") != 200:
+        return None
+    return {
+        "temp": round(data["main"]["temp"]),
+        "condition": data["weather"][0]["description"]
+    }
 
 def get_preferred_city():
     cursor.execute("SELECT content FROM memory WHERE topic = 'preferred city'")
