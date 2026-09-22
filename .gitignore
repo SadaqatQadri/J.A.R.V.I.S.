@@ -3,3 +3,7 @@
 .cache
 jarvis_memory.db
 __pycache__/
+
+Claude outputs/
+*.exe
+*.msi
