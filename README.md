@@ -1,4 +1,12 @@
-# JARVIS
+# JARVIS 
+
+## Demo
+
+
+
+https://github.com/user-attachments/assets/f9116501-2568-4e4e-b491-ce728125930b
+
+
 
 A voice-controlled personal assistant built from scratch in Python — wake word detection, real speech I/O, LLM-based intent understanding via function calling, live third-party API control, and a custom desktop HUD.
 
