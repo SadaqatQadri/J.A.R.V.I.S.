@@ -12,12 +12,14 @@ import threading
 import time
 import os
 
+CITY = "Karachi"
+
 def maybe_give_morning_briefing():
     today = datetime.date.today().isoformat()
     if get_last_briefing_data() != today:
-        weather = get_weather("New York")
+        weather = get_weather(CITY)
         news = get_news()
-        briefing = "Good morning, sir." + weather.replace("Sir, ", "").replace("sir, ", "") + " " + news
+        briefing = "Good morning, sir" + weather.replace("Sir, ", "").replace("sir, ", "") + " " + news
         speak(briefing)
         set_last_briefing_date(today)  
 
@@ -25,15 +27,17 @@ def poll_live_data():
     time.sleep(4)
     last_stock_poll = 60
     while not gui_bridge.stop_event.is_set():
+        print(">>> Poll tick: weather")
         try:
-            weather = get_weather_data("New York")
+            weather = get_weather_data(CITY)
             if weather:
-                gui_bridge.update_weather("New York", weather["temp"], weather["condition"])
+                gui_bridge.update_weather(CITY, weather["temp"], weather["condition"])
         except Exception as e:
             print(">>> Weather poll failed:", e)
 
         time.sleep(0.3)
 
+        print(">>> Poll tick: spotify")
         try:
             track = get_current_track_data()
             if track and track["is_playing"]:
@@ -46,6 +50,7 @@ def poll_live_data():
         last_stock_poll += 5 
         if last_stock_poll >= 60:
             time.sleep(0.3)
+            print(">>> Poll tick: stocks")
             try:
                 stocks = get_watchlist_quotes()
                 print(">>> Stocks fetched:", stocks)

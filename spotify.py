@@ -10,10 +10,11 @@ sp = spotipy.Spotify(auth_manager=SpotifyOAuth(
     client_secret=os.getenv("SPOTIFY_CLIENT_SECRET"),
     redirect_uri=os.getenv("SPOTIFY_REDIRECT_URL"),
     scope="user-modify-playback-state user-read-playback-state"
-))
+
+), requests_timeout=10)
 
 def play_song(song_name):
-    results = sp.search(q=song_name, limit=1, type="track")
+    results = sp.search(q=song_name, limit=1, type="track", market="PK")
     tracks = results['tracks']['items']
 
     if not tracks:
@@ -78,7 +79,7 @@ def get_current_track_data():
             "name": item["name"],
             "artist": item["artists"][0]["name"],
             "album_art": item["album"]["images"][0]["url"] if item["album"]["images"] else "",
-            "progress_ms": item.get("progress_ms", 0),
+            "progress_ms": track.get("progress_ms", 0),
             "duration_ms": item.get("duration_ms", 0),
             "is_playing": track.get("is_playing", False)
     }

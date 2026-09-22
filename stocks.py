@@ -1,7 +1,6 @@
 import os
 
 import requests
-import requests 
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -9,7 +8,7 @@ finnhub_api_key = os.getenv("FINNHUB_API_KEY")
 
 def get_stock_quote(symbol):
     url = f"https://finnhub.io/api/v1/quote?symbol=" + symbol + "&token=" + finnhub_api_key
-    response = requests.get(url)
+    response = requests.get(url, timeout=5)
     data = response.json()
 
     if data.get("c") is None or data.get("c") ==0:

@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from weather import get_weather
 from news import get_news
 from spotify import play_song, play_playlist, pause, resume, skip, previous, volume, current_track
+from stocks import get_stock_quote
 
 load_dotenv()
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
@@ -49,7 +50,7 @@ tools = [
             "description": "Play a specific song on Spotify.",
             "parameters": {
                 "type": "object",
-                "properties": {"song_name": {"type": "string"}},
+                "properties": {"song_name": {"type": "string", "description": "Song title AND artist name if the user said one, e.g. 'Monster Skillet' or 'Bohemian Rhapsody Queen'. Never drop the artist."}},
                 "required": ["song_name"]
             }
         }
@@ -98,6 +99,18 @@ tools = [
         "type": "function",
         "function": {"name": "current_track", "description": "Get the currently playing track on Spotify.", "parameters": {"type": "object", "properties": {}}}
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_stock_price",
+            "description": "Get the live price and today's change for a stock. Convert company names to their ticker symbol first, e.g. Nvidia -> NVDA, Apple -> AAPL, Tesla -> TSLA.",
+            "parameters": {
+                "type": "object",
+                "properties": {"symbol": {"type": "string", "description": "Stock ticker symbol in capitals, e.g. NVDA"}},
+                "required": ["symbol"]
+            }
+        }
+    },
     {   
         "type": "function",
         "function": {
@@ -128,6 +141,13 @@ def call_function(name, input_data):
         return volume(input_data["level"])
     elif name == "current_track":
         return current_track()
+    elif name == "get_stock_price":
+        quote = get_stock_quote(input_data["symbol"].upper())
+        if not quote:
+            return "I couldn't find a price for " + input_data["symbol"] + ", sir."
+        direction = "up" if quote["change"] >= 0 else "down"
+        return (quote["symbol"] + " is trading at $" + str(quote["price"]) + ", " + direction + " "
+                + str(abs(quote["change_percent"])) + " percent today.")
     elif name == "shutdown_jarvis":
             import gui_bridge
             gui_bridge.stop_event.set()
@@ -140,11 +160,12 @@ SYSTEM_PROMPT = (
     "You are JARVIS, a personal voice assistant speaking out loud to your user, Sadaqat. "
     "Keep responses short, natural, and conversational, like a calm and capable butler AI. "
     "Address him as 'sir'. Use the available tools whenever the request involves weather, "
-    "news, or Spotify control. Only include tool arguments that are explicitly defined in "
+    "news, stock prices, or Spotify control. Only include tool arguments that are explicitly defined in "
     "the tool's schema, and only when the user's request actually specifies them. "
     "You must never claim to have performned an action unless you actually called a tool "
-    "to do it. If the user asks for something you have no tool for, clearly and honestly"
-    "say that you're not able to do that yet, rather than pretending you did. "
+    "to do it. If the user asks for something you have no tool for, clearly and honestly" 
+    "say that you're not able to do that yet, rather than pretending you did." 
+    "Never end a reply by offering further help or asking if there's anything else." 
     "If no tool applies, just respond conversationally."
 )
 
