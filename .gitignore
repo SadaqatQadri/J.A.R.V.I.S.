@@ -1,1 +1,5 @@
 .env
+
+.cache
+jarvis_memory.db
+__pycache__/
