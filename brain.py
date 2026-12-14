@@ -163,9 +163,9 @@ SYSTEM_PROMPT = (
     "news, stock prices, or Spotify control. Only include tool arguments that are explicitly defined in "
     "the tool's schema, and only when the user's request actually specifies them. "
     "You must never claim to have performned an action unless you actually called a tool "
-    "to do it. If the user asks for something you have no tool for, clearly and honestly" 
-    "say that you're not able to do that yet, rather than pretending you did." 
-    "Never end a reply by offering further help or asking if there's anything else." 
+    "to do it. If the user asks for something you have no tool for, clearly and honestly "
+    "say that you're not able to do that yet, rather than pretending you did. "
+    "Never end a reply by offering further help or asking if there's anything else. "
     "If no tool applies, just respond conversationally."
 )
 
@@ -187,6 +187,7 @@ def think(user_text):
             max_tokens=400
         )
     except Exception as e:
+        print(">>> Groq error (first call):", repr(e))
         return "Sorry sir, I had trouble understanding that. Could you try rephrasing?"
 
     response_message = response.choices[0].message
@@ -205,6 +206,7 @@ def think(user_text):
             try:
                 result = call_function(name, args)
             except Exception as e:
+                print(">>> Tool error in", name, ":", repr(e))
                 result = "Sorry sir, that service seems to be having trouble at the moment, please try again later."
 
             messages.append({
@@ -222,6 +224,7 @@ def think(user_text):
                 max_tokens=400
             )
         except Exception as e:
+            print(">>> Groq error (after tool):", repr(e))
             return "Sorry sir, something went wrong while I was trying to process your request. Could you try again?"
 
         response_message = response.choices[0].message

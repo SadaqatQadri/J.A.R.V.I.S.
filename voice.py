@@ -7,14 +7,20 @@ from spotify import play_song, play_playlist, pause, resume, skip, previous, vol
 import gui_bridge
 import brain
 import time
+import tts 
 
 def speak(text):
-    engine = pyttsx3.init()
-    gui_bridge.update_status("speaking", text)
-    engine.say(text)
-    engine.runAndWait()
-    engine.stop()
-    time.sleep(0.03)
+   gui_bridge.update_status("Speaking", text)
+
+   if tts.speak_text(text):
+       return
+
+   # Fallback: old Windowws voice, only used if the neuteral voice fails
+   engine = pyttsx3.init()
+   engine.say(text)
+   engine.runAndWait()
+   engine.stop()
+   time.sleep(0.03) 
 
 def listen():
     r = sr.Recognizer()

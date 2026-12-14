@@ -19,7 +19,7 @@ def maybe_give_morning_briefing():
     if get_last_briefing_data() != today:
         weather = get_weather(CITY)
         news = get_news()
-        briefing = "Good morning, sir" + weather.replace("Sir, ", "").replace("sir, ", "") + " " + news
+        briefing = "Good morning, sir. " + weather.replace("Sir, ", "").replace("sir, ", "") + " " + news
         speak(briefing)
         set_last_briefing_date(today)  
 
