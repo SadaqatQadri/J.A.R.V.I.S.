@@ -22,7 +22,7 @@ def speak(text):
    engine.stop()
    time.sleep(0.03) 
 
-def listen():
+def listen(timeout=5, announce=True):
     r = sr.Recognizer()
     with sr.Microphone() as source:
         print("Listening, sir...")
@@ -30,18 +30,20 @@ def listen():
         r.adjust_for_ambient_noise(source, duration=0.5)
 
         try:
-            audio = r.listen(source, timeout=5, phrase_time_limit=8)
+            audio = r.listen(source, timeout=timeout, phrase_time_limit=8)
             command = r.recognize_google(audio)
             print("You said: " + command)
             return command
         except sr.UnknownValueError:
-            speak("I didn't quite catch that, sir.")
+            if announce:
+                speak("I didn't quite catch that, sir.")
             return ""
         except sr.RequestError:
             speak("Speech service is unavailable, sir.")
             return ""
         except sr.WaitTimeoutError:
-            speak("I didn't hear anything, sir.")
+            if announce:
+                speak("I didn't hear anything, sir.")
             return ""
 
 def process_command(command):

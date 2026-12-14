@@ -6,6 +6,7 @@ from weather import get_weather
 from news import get_news
 from spotify import play_song, play_playlist, pause, resume, skip, previous, volume, current_track
 from stocks import get_stock_quote
+from datetime import datetime
 
 load_dotenv()
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
@@ -165,6 +166,7 @@ SYSTEM_PROMPT = (
     "You must never claim to have performned an action unless you actually called a tool "
     "to do it. If the user asks for something you have no tool for, clearly and honestly "
     "say that you're not able to do that yet, rather than pretending you did. "
+    "The user lives in Hyderabad, Pakistan. If he asks for the weather without naming a city, use exactly the city string 'Hyderabad,PK'. "
     "Never end a reply by offering further help or asking if there's anything else. "
     "If no tool applies, just respond conversationally."
 )
@@ -176,7 +178,9 @@ def think(user_text):
     global conversation_history
 
     conversation_history.append({"role": "user", "content": user_text})
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + conversation_history
+    now = datetime.now().strftime("%A, %d %B %Y, %I:%M %p")
+    system_text = SYSTEM_PROMPT + " The user's current local date and time is " + now + "."
+    messages = [{"role": "system", "content": system_text}] + conversation_history
 
     try:
         response = client.chat.completions.create(

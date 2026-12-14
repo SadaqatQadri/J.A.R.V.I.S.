@@ -12,7 +12,8 @@ import threading
 import time
 import os
 
-CITY = "Karachi"
+CITY = "Hyderabad,PK"
+FOLLOW_UP_SECONDS = 6
 
 def maybe_give_morning_briefing():
     today = datetime.date.today().isoformat()
@@ -75,11 +76,14 @@ def run_voice_loop():
         command = listen()
         print(">>> Got command:", command)
 
-        if command:
+        while command:
             keep_going = process_command(command)
             print(">>> Finished processing, keep_going=", keep_going)
             if not keep_going:
                 gui_bridge.stop_event.set()
+                break
+            command = listen(timeout=FOLLOW_UP_SECONDS, announce=False)
+            print(">>> Follow-up:", repr(command))
                 
     gui_bridge.window.destroy()
 
