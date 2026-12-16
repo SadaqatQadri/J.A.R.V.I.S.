@@ -10,7 +10,7 @@ import time
 import tts 
 
 def speak(text):
-   gui_bridge.update_status("Speaking", text)
+   gui_bridge.update_status("speaking", text)
 
    if tts.speak_text(text):
        return
