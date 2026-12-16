@@ -125,35 +125,14 @@
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px;
   }
   .target{
-  --reactor-color: var(--cyan);
   width:380px; height:380px; position:relative;
   display:flex; align-items:center; justify-content:center;
 }
-.target svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-.target .ring-outer{ animation: rot 50s linear infinite; transform-origin:50% 50%; }
-.target .ring-ticks{ animation: rot 34s linear infinite reverse; transform-origin:50% 50%; }
-.target .ring-dash{ animation: rot 22s linear infinite; transform-origin:50% 50%; }
-.target .satellites{ animation: rot 70s linear infinite reverse; transform-origin:50% 50%; }
-.target .satellites circle.node{ animation: blink-node 2.4s ease-in-out infinite; }
-.target .satellites g:nth-child(2) circle.node{ animation-delay:.4s; }
-.target .satellites g:nth-child(3) circle.node{ animation-delay:.8s; }
-.target .satellites g:nth-child(4) circle.node{ animation-delay:1.2s; }
-.target .satellites g:nth-child(5) circle.node{ animation-delay:1.6s; }
-.target .satellites g:nth-child(6) circle.node{ animation-delay:2s; }
-@keyframes blink-node{ 0%,100%{ opacity:.25; } 50%{ opacity:1; } }
-.target .traces circle{ animation: blink-node 3s ease-in-out infinite; }
-.target .core-glow{
-  width:110px; height:110px; border-radius:50%;
-  background: radial-gradient(circle, #ffffff 0%, var(--reactor-color) 45%, transparent 72%);
-  box-shadow: 0 0 30px var(--reactor-color), 0 0 70px var(--reactor-color);
-  animation: core-pulse 3s ease-in-out infinite;
-}
-@keyframes core-pulse{ 0%,100%{ transform:scale(0.9);} 50%{ transform:scale(1.05);} }
-.target.listening{ --reactor-color:#ffb44d; }
-.target.speaking .core-glow{ animation-duration:.9s; }
+.target canvas{ position:absolute; inset:0; width:100%; height:100%; }
 
   .status-text{ text-align:center; letter-spacing:2px; font-size:11px; }
   .status-text .state{ font-family:'Orbitron', sans-serif; font-size:14px; letter-spacing:4px; text-shadow: var(--cyan-glow); margin-bottom:6px; }
+  .target.listening + .status-text .state{ color:#2fc78d; text-shadow: 0 0 5px rgba(47,199,141,0.65), 0 0 12px rgba(47,199,141,0.2);}
   .status-text .line{ opacity:.9; max-width:480px; min-height:20px; }
 
   .data-lines{ font-size:9.5px; line-height:2; opacity:.85; }
@@ -242,40 +221,8 @@
 
     <div class="center">
       <div class="target" id="target">
-  <svg viewBox="0 0 380 380">
-    <circle class="ring-outer" cx="190" cy="190" r="170" fill="none" stroke="var(--reactor-color)" stroke-width="1" stroke-dasharray="2 6" opacity="0.5"/>
-    <circle class="ring-ticks" cx="190" cy="190" r="150" fill="none" stroke="var(--reactor-color)" stroke-width="2" stroke-dasharray="1 11.5" opacity="0.8"/>
-    <circle class="ring-dash" cx="190" cy="190" r="120" fill="none" stroke="var(--reactor-color)" stroke-width="1" stroke-dasharray="14 10" opacity="0.6"/>
-    <circle cx="190" cy="190" r="80" fill="none" stroke="var(--reactor-color)" stroke-width="1.5" opacity="0.9"/>
-    <line x1="10" y1="190" x2="370" y2="190" stroke="var(--reactor-color)" stroke-width="0.5" opacity="0.3"/>
-    <line x1="190" y1="10" x2="190" y2="370" stroke="var(--reactor-color)" stroke-width="0.5" opacity="0.3"/>
-
-    <g class="satellites">
-      <g transform="rotate(0 190 190)"><circle class="node" cx="190" cy="30" r="4" fill="var(--reactor-color)"/><circle cx="190" cy="30" r="9" fill="none" stroke="var(--reactor-color)" stroke-width="1" opacity="0.5"/></g>
-      <g transform="rotate(60 190 190)"><circle class="node" cx="190" cy="30" r="4" fill="var(--reactor-color)"/><circle cx="190" cy="30" r="9" fill="none" stroke="var(--reactor-color)" stroke-width="1" opacity="0.5"/></g>
-      <g transform="rotate(120 190 190)"><circle class="node" cx="190" cy="30" r="4" fill="var(--reactor-color)"/><circle cx="190" cy="30" r="9" fill="none" stroke="var(--reactor-color)" stroke-width="1" opacity="0.5"/></g>
-      <g transform="rotate(180 190 190)"><circle class="node" cx="190" cy="30" r="4" fill="var(--reactor-color)"/><circle cx="190" cy="30" r="9" fill="none" stroke="var(--reactor-color)" stroke-width="1" opacity="0.5"/></g>
-      <g transform="rotate(240 190 190)"><circle class="node" cx="190" cy="30" r="4" fill="var(--reactor-color)"/><circle cx="190" cy="30" r="9" fill="none" stroke="var(--reactor-color)" stroke-width="1" opacity="0.5"/></g>
-      <g transform="rotate(300 190 190)"><circle class="node" cx="190" cy="30" r="4" fill="var(--reactor-color)"/><circle cx="190" cy="30" r="9" fill="none" stroke="var(--reactor-color)" stroke-width="1" opacity="0.5"/></g>
-    </g>
-
-    <g class="traces" stroke="var(--reactor-color)" stroke-width="1" fill="none" opacity="0.5">
-      <path d="M 270 120 L 320 120 L 320 60"/>
-      <circle cx="320" cy="60" r="3" fill="var(--reactor-color)"/>
-      <path d="M 110 120 L 60 120 L 60 60"/>
-      <circle cx="60" cy="60" r="3" fill="var(--reactor-color)"/>
-      <path d="M 270 260 L 320 260 L 320 320"/>
-      <circle cx="320" cy="320" r="3" fill="var(--reactor-color)"/>
-      <path d="M 110 260 L 60 260 L 60 320"/>
-      <circle cx="60" cy="320" r="3" fill="var(--reactor-color)"/>
-    </g>
-
-    <polyline points="20,190 40,190 48,170 56,210 64,150 72,220 80,190 100,190" fill="none" stroke="var(--reactor-color)" stroke-width="1.5" opacity="0.6"/>
-    <polyline points="280,190 300,190 308,170 316,210 324,150 332,220 340,190 360,190" fill="none" stroke="var(--reactor-color)" stroke-width="1.5" opacity="0.6"/>
-  </svg>
-
-  <div class="core-glow"></div>
-</div>
+        <canvas id="core"></canvas>
+      </div>
       <div class="status-text">
         <div class="state" id="stateText">IDLE</div>
         <div class="line" id="lineText">Awaiting command, sir.</div>
@@ -314,6 +261,7 @@
     <button onclick="setState('speaking','Test response, sir.')">SPEAKING (preview)</button>
     <button onclick="callPy('get_news_now')">GET NEWS</button>
     <button onclick="callPy('stop_speaking')">STOP TALKING</button>
+    <button id="fpsBtn" onclick="toggleFps()">FPS: 30</button>
     <button onclick="callPy('stop_jarvis')">SHUT DOWN</button>
   </div>
 </div>
@@ -457,6 +405,206 @@
       console.warn('pywebview API not ready yet');
     }
   }
+  /* NEURAL SPHERE CORE */
+  (function(){
+    
+    const POINTS = 150
+    let FPS = 30;
+    const host = document.getElementById('target');
+    const canvas = document.getElementById('core');
+    const ctx = canvas.getContext('2d');
+    const SIZE = 380;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = SIZE * dpr;
+    canvas.height = SIZE * dpr;
+    ctx.scale(dpr, dpr);
+    const TAU = Math.PI * 2;
+
+
+  /* toolkit */
+
+  const CYAN = [111, 251, 255];
+  const ICE = [233, 253, 255];
+  const GREEN = [14, 122, 82];
+  const HOT = [95, 217, 166];
+
+  function rgba(c, a){ return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + a + ')'; }
+  function mixC(a, b, k){ return [a[0] + (b[0]-a[0])*k, a[1] + (b[1]-a[1])*k, a[2] + (b[2]-a[2])*k]; }
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+  function voiceAmp(t){
+    const syl = Math.max(0, Math.sin(t * 6.3));
+    const word = 0.5 + 0.5 * Math.sin(t * 1.3 + 1.1);
+    const n = 0.5 + 0.5 * Math.sin(t * 23) * Math.sin(t * 7.7);
+    return clamp(0.12 + 0.62 * syl * (0.35 + 0.65 * word) + 0.16 * n, 0, 1);
+  }
+  function glow (r, inner, mid, a){
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, rgba(inner, a));
+    g.addColorStop(0.45, rgba(mid, a * 0.45));
+    g.addColorStop(1, rgba(mid, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+  }
+  function circle(r){ ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); }
+  function makeSprite(c){
+    const s = document.createElement('canvas');
+    s.width = s.height = 48;
+    const g = s.getContext('2d');
+    const gr = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+    gr.addColorStop(0, rgba(c, 1));
+    gr.addColorStop(0.3, rgba(c, 0.5));
+    gr.addColorStop(1, rgba(c, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, 48, 48);
+    return s;
+  }
+
+  /* Build for the neural sphere core */
+
+  const pts = [], edges = [];
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for(let i = 0; i < POINTS; i++){
+    const y = 1 - (i / (POINTS - 1 )) * 2;
+    const r = Math.sqrt(1 - y * y);
+    const th = golden * i;
+    pts.push([Math.cos(th) * r, y, Math.sin(th) * r]);
+  }
+  const LINK = 0.42 * Math.sqrt(150 / POINTS);
+  for(let i = 0; i < POINTS; i++){
+    for(let j = i + 1; j < POINTS; j++){
+      const dx = pts [i][0] - pts [j][0], dy = pts[i][1] - pts[j][1], dz = pts [i][2] - pts [j][2];
+      if(dx*dx + dy*dy + dz*dz < LINK * LINK) edges.push([i, j]); 
+    }
+  }
+  const proj = pts.map(() => [0, 0, 0, 0,]);
+
+  /* state blending */
+  
+  const mix = { idle: 1, listening: 0, speaking: 0 };
+    function currentState(){
+      if(host.classList.contains('listening')) return 'listening';
+      if(host.classList.contains('speaking')) return 'speaking';
+      return 'idle';
+    }
+
+    /* draw one frame */
+
+  function draw(t){
+      const R = SIZE / 2;
+      ctx.clearRect(0, 0, SIZE, SIZE);
+      ctx.save();
+      ctx.translate(R, R);
+
+      const L = mix.listening, S = mix.speaking, I = mix.idle;
+      const amp = voiceAmp(t) * S;
+      const breathe = 0.5 + 0.5 * Math.sin(t * 1.3);
+      const energy = 0.3 + 0.2 * breathe * I + 0.5 * L + (0.35 + 0.65 * amp) * S;
+      const accent = mixC(CYAN, GREEN, L);
+      const hot = mixC(ICE, HOT, L);
+
+      const ay = t * 0.28 * (1 + 0.8 * L + 0.5 * S);
+      const ax = 0.38;
+      const Rs = R * 0.60 * (1 - 0.08 * L) * (1 + 0.02 * Math.sin(t * 2.2) * L);
+      const ca = Math.cos(ay), sa = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+
+      glow(R * 0.95, accent, accent, 0.16 * energy);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = rgba(accent, 0.18);
+      circle(R * 0.90);
+
+      for(let i = 0; i < pts.length; i++){
+        const p = pts[i];
+        const s = 1 + 0.02 * breathe * I + 0.12 * amp * (0.5 + 0.5 * Math.sin(i * 1.7 + t * 9)) + 0.06 * L * Math.sin(p[1] * 5 - t * 4);
+        const x = p[0] * s, yy = p[1] * s, z = p[2] * s;
+        const x1 = x * ca + z * sa;
+        const z1 = -x * sa + z * ca;
+        const y2 = yy * cx - z1 * sx;
+        const z2 = yy * sx + z1 * cx;
+        const persp = 1 / (1 - z2 * 0.22);
+        proj[i][0] = x1 * persp * Rs;
+        proj[i][1] = y2 * persp * Rs;
+        proj[i][2] = clamp((z2 + 1) / 2, 0, 1);
+        proj[i][3] = y2;
+      }
+
+      const band = ((t * 0.9) % 1) * 2.6 - 1.3;
+
+      ctx.lineWidth = 0.9;
+      for(let i = 0; i < edges.length; i++){
+        const e = edges[i];
+        const d = (proj[e[0]][2] + proj[e[1]][2]) / 2;
+        const ym = (proj[e[0]][3] + proj[e[1]][3]) / 2;
+        const boost = Math.exp(-((ym - band) * (ym - band)) / 0.035) * S;
+        const a = (0.05 + 0.32 * d * d) * (0.7 + 0.6 * energy) + 0.55 * boost;
+        ctx.strokeStyle = rgba(mixC(accent, hot, clamp(boost, 0, 1)), clamp(a, 0, 1));
+        ctx.beginPath();
+        ctx.moveTo(proj[e[0]][0], proj[e[0]][1]);
+        ctx.lineTo(proj[e[1]][0], proj[e[1]][1]);
+        ctx.stroke();
+      }
+
+      glow(R * (0.20 + 0.06 * energy + 0.05 * amp), hot, accent, 0.30 * energy + 0.35 * amp);
+
+      const spMain = makeSprite(accent), spHot = makeSprite(hot);
+      for(let i = 0; i < proj.length; i++){
+        const dd = proj[i][2];
+        const pb = Math.exp(-((proj[i][3] - band) * (proj[i][3] - band)) / 0.035) * S;
+        const size = R * (0.018 + 0.05 * dd) * (1 + 0.7 * pb);
+        ctx.globalAlpha = clamp(0.25 + 0.75 * dd + 0.3 * pb, 0, 1);
+        ctx.drawImage((dd > 0.72 || pb > 0.4) ? spHot : spMain, proj[i][0] - size, proj[i][1] - size, size * 2, size * 2);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.lineWidth = 1.4;
+      for(let k = 0; k < 3; k++){
+        if(L > 0.01){
+          const p = (t * 0.45 + k / 3) % 1;
+          ctx.strokeStyle = rgba(accent, L * Math.sin(p * Math.PI) * 0.5);
+          circle(R * (0.95 - 0.5 * p));
+        }
+        if(S > 0.01){
+          const p = (t * 0.8 + k / 3) % 1;
+          ctx.strokeStyle = rgba(accent, S * (1 - p) * (0.12 + 0.35 * amp));
+          circle(R * (0.30 + 0.62 * p));
+        }
+      }
+      ctx.restore();
+    }
+
+  /* FPS button and loop */
+
+  const fpsBtn = document.getElementById('fpsBtn');
+    let frames = 0;
+    window.toggleFps = function(){
+      FPS = (FPS === 30) ? 60 : 30;
+      fpsBtn.textContent = 'FPS: ' + FPS;
+    };
+    setInterval(() => {
+      fpsBtn.textContent = 'FPS: ' + FPS + ' (' + frames + ')';
+      frames = 0;
+    }, 1000);
+
+    let last = 0, T = 5;
+    function frame(now){
+      requestAnimationFrame(frame);
+      if(document.hidden) return;
+      const elapsed = now - last;
+      if(elapsed < 1000 / FPS - 3) return;
+      const dt = Math.min(0.1, elapsed / 1000);
+      last = now;
+      T += dt;
+      const want = currentState();
+      for(const k in mix){
+        mix[k] += ((k === want ? 1 : 0) - mix[k]) * Math.min(1, dt * 4);
+      }
+      draw(T);
+      frames++;
+    }
+    draw(T);
+    requestAnimationFrame(frame);
+  })();
+
+
 </script>
 
 </body>
