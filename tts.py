@@ -43,7 +43,9 @@ def speak_text(text):
 def stop():
     try: 
         pygame.mixer.music.stop()
-    except Exception:
+        print(">>> tts.stop() ran, still busy:", pygame.mixer.music.get_busy())
+    except Exception as e:
+        print(">>> tts.stop() failed:", repr(e))
         pass
 
 if __name__ == "__main__":

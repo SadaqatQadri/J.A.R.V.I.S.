@@ -11,6 +11,7 @@ from stocks import get_watchlist_quotes
 import threading
 import time
 import os
+import tts
 
 CITY = "Hyderabad,PK"
 FOLLOW_UP_SECONDS = 6
@@ -96,6 +97,10 @@ class API:
     def stop_jarvis(self):
         speak("Shutting down, sir.")
         gui_bridge.stop_event.set()
+
+    def stop_speaking(self):
+        print(">>> STOP button pressed")
+        tts.stop()
 
 if __name__ == "__main__":
     api = API()
